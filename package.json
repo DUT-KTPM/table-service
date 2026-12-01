@@ -2,10 +2,10 @@
   "name": "table-service",
   "version": "0.1.0",
   "private": true,
-  "description": "CSMS table-service technical scaffold",
+  "description": "CSMS table management service",
   "engines": {
-    "node": ">=24.21.0 <25",
-    "npm": ">=11.19.0 <12"
+    "node": "\u003e=24.21.0 \u003c25",
+    "npm": "\u003e=11.19.0 \u003c12"
   },
   "packageManager": "npm@11.19.0",
   "scripts": {
@@ -20,7 +20,9 @@
     "test": "jest --runInBand",
     "test:unit": "jest --selectProjects unit --runInBand",
     "test:integration": "jest --selectProjects integration --runInBand",
-    "test:e2e": "jest --selectProjects e2e --runInBand"
+    "test:e2e": "jest --selectProjects e2e --runInBand",
+    "migration:run": "npm run build \u0026\u0026 node dist/infrastructure/persistence/database-command.js migrate",
+    "seed": "npm run build \u0026\u0026 node dist/infrastructure/persistence/database-command.js seed"
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

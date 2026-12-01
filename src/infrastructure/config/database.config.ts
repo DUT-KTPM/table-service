@@ -19,6 +19,7 @@ export function createDatabaseOptions(
     entities: [],
     migrations: [],
     logging: false,
+    connectTimeoutMS: 5000,
   };
 }
 
