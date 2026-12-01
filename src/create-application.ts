@@ -19,13 +19,27 @@ export function configureApplication(app: INestApplication): void {
   );
   app.useGlobalFilters(new GlobalExceptionFilter());
   const settings = new DocumentBuilder()
-    .setTitle(SERVICE_NAME + ' initialization')
+    .setTitle(SERVICE_NAME)
     .setDescription(
-      'Health scaffold only. Official business contracts: docs/reference/docs/api-doc/.',
+      'Table management. Business routes are enabled when DATABASE_ENABLED=true. Internal routes must stay on the private network.',
     )
-    .setVersion('0.1.0')
+    .setVersion('1.0.0')
+    .addBearerAuth()
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: 'X-Service-Name' },
+      'serviceName',
+    )
+    .addApiKey(
+      { type: 'apiKey', in: 'header', name: 'X-Service-Token' },
+      'serviceToken',
+    )
     .build();
-  SwaggerModule.setup('docs', app, SwaggerModule.createDocument(app, settings));
+  const document = SwaggerModule.createDocument(app, settings);
+  for (const schema of Object.values(document.components?.schemas ?? {})) {
+    if ('type' in schema && schema.type === 'object')
+      schema.additionalProperties = false;
+  }
+  SwaggerModule.setup('docs', app, document);
 }
 
 export async function createApplication(): Promise<INestApplication> {

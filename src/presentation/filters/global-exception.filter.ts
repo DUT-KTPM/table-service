@@ -6,10 +6,37 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { TableError } from '../../domain/errors/table.error';
+import { AccessError } from '../../application/errors/access.error';
 
 @Catch()
 export class GlobalExceptionFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost): void {
+    if (exception instanceof TableError || exception instanceof AccessError) {
+      const statuses: Record<string, number> = {
+        TABLE_NOT_FOUND: 404,
+        TABLE_NAME_EXISTS: 409,
+        TABLE_INVALID_STATE: 409,
+        TABLE_INACTIVE: 409,
+        TABLE_OCCUPIED: 409,
+        UNAUTHORIZED: 401,
+        FORBIDDEN: 403,
+        ACCOUNT_LOCKED: 403,
+        DEPENDENCY_UNAVAILABLE: 503,
+      };
+      host
+        .switchToHttp()
+        .getResponse<Response>()
+        .status(statuses[exception.code])
+        .json({
+          error: {
+            code: exception.code,
+            message: exception.code.toLowerCase().replaceAll('_', ' '),
+            details: null,
+          },
+        });
+      return;
+    }
     const status =
       exception instanceof HttpException
         ? exception.getStatus()
